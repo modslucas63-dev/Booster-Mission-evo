@@ -25,46 +25,30 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           if [[ -f "settings.gradle.kts" && -f "app/build.gradle.kts" ]]; then
             PROJECT_DIR="."
-            echo "Android project found in repository root."
           else
             ZIP_FILE=""
-            for candidate in \
-              "Booster-Mission-EVO-Source.zip" \
-              "Booster-Mission-EVO-Android-Project.zip"; do
-              if [[ -f "$candidate" ]]; then
-                ZIP_FILE="$candidate"
-                break
-              fi
+            for candidate in "Booster-Mission-EVO-Source.zip" "Booster-Mission-EVO-Android-Project.zip"; do
+              if [[ -f "$candidate" ]]; then ZIP_FILE="$candidate"; break; fi
             done
-
             if [[ -z "$ZIP_FILE" ]]; then
               ZIP_FILE="$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit || true)"
             fi
-
             if [[ -z "$ZIP_FILE" ]]; then
-              echo "::error::No Android project ZIP found. Upload the Booster Mission EVO ZIP to the repository root."
-              echo "Expected: Booster-Mission-EVO-Source.zip or Booster-Mission-EVO-Android-Project.zip"
+              echo "::error::No Android project ZIP found in repository root."
               exit 1
             fi
-
-            echo "Extracting: $ZIP_FILE"
             mkdir -p source
             unzip -q "$ZIP_FILE" -d source
-
             SETTINGS_FILE="$(find source -type f -name settings.gradle.kts -print -quit)"
             if [[ -z "$SETTINGS_FILE" ]]; then
-              echo "::error::The ZIP does not contain settings.gradle.kts."
+              echo "::error::ZIP does not contain settings.gradle.kts."
               exit 1
             fi
-
             PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
           fi
-
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Android project directory: $PROJECT_DIR"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
